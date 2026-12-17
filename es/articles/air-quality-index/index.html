@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>El índice de calidad del aire de España, en código abierto: intenta tumbarlo · Undone Science</title><meta name="description" content="Un programa pequeño y probado que calcula el ICA a partir de datos horarios. Qué hace, qué no hace y cómo avisar si falla."><meta name="color-scheme" content="light dark"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:title" content="El índice de calidad del aire de España, en código abierto: intenta tumbarlo · Undone Science"><meta property="og:description" content="Un programa pequeño y probado que calcula el ICA a partir de datos horarios. Qué hace, qué no hace y cómo avisar si falla."><meta property="og:type" content="website"><meta property="og:image" content="https://undonescience.github.io/og-es.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ciencia que la sociedad necesita y nadie tiene tiempo de hacer"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="canonical" href="https://undonescience.github.io/es/articles/air-quality-index/"><meta property="og:url" content="https://undonescience.github.io/es/articles/air-quality-index/"><link rel="alternate" hreflang="en" href="https://undonescience.github.io/articles/air-quality-index/"><link rel="alternate" hreflang="es" href="https://undonescience.github.io/es/articles/air-quality-index/"><link rel="alternate" hreflang="x-default" href="https://undonescience.github.io/articles/air-quality-index/"><link rel="stylesheet" href="/_astro/Base.TtJLGTkE.css"></head><body><a class="skip" href="#main">Saltar al contenido</a><header class="site-header"><div class="wrap bar"><a class="brand" href="/es/" aria-label="Undone Science, inicio"><picture><source srcset="/logo-line-dark.webp" media="(prefers-color-scheme: dark)"><img src="/logo-line.webp" alt="Undone Science" width="247" height="40"></picture></a><nav aria-label="Principal"><ul><li><a href="/es/problems/">Problemas</a></li><li><a href="/es/how-it-works/">Cómo funciona</a></li><li><a href="/es/join/">Participa</a></li><li><a href="/es/articles/" aria-current="page">Artículos</a></li><li class="repo"><a href="https://github.com/undonescience/undone-science">GitHub</a></li><li><a class="lang" href="/articles/air-quality-index/" hreflang="en" lang="en">English</a></li></ul></nav></div></header><main id="main" tabindex="-1"><article class="wrap page prose-page"><p><a href="/es/articles/">← Todos los artículos</a></p><h1>El índice de calidad del aire de España, en código abierto: intenta tumbarlo</h1><p class="meta"><time datetime="2026-12-17">17 de diciembre de 2026</time></p><div class="prose"><p>El Ministerio para la Transición Ecológica publica un mapa con el Índice
+Nacional de Calidad del Aire (ICA). Si quieres calcularlo tú, para otras fechas
+o para tu propio sensor, tienes que programarlo a partir de la
+<a href="https://www.boe.es/buscar/act.php?id=BOE-A-2019-4494">norma de 2019</a> y de su
+<a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2020-10426">anexo de 2020</a>.</p>
+<p>Lo he convertido en un problema de Undone Science, un proyecto pequeño y nuevo
+que mantengo yo. También la solución es mía, escrita con un agente de IA
+(Claude Code). Supera los 128 casos de prueba del problema, que se fijaron antes
+de admitirlo. Eso no demuestra que esté bien: por eso te pido que la revises.</p>
+<h2 id="qué-hace">Qué hace</h2>
+<p>Recibe las mediciones horarias de una estación y devuelve la categoría de cada
+contaminante (NO2, SO2, O3, PM10 y PM2,5) y el índice de la estación, que es la
+peor de todas.</p>
+<p>Es un solo archivo de Python 3.12, sin dependencias, con licencia Apache-2.0.
+<a href="https://raw.githubusercontent.com/undonescience/undone-science/main/solutions/spain-ica-reference-implementation/undonescience-20261201/ica.py">Descarga <code>ica.py</code></a>
+y, en la misma carpeta, ejecuta:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> ica </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> compute</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">horas </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [{</span><span style="color:#9ECBFF">"NO2"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">35</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"O3"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">60</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"PM2.5"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">12</span><span style="color:#E1E4E8">}] </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 24</span></span>
+<span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(compute(horas))</span></span></code></pre>
+<p>El índice sale «Razonablemente buena», por el ozono y las partículas. SO2 y
+PM10 aparecen vacíos porque no hay datos.</p>
+<h2 id="lo-que-la-norma-no-dice">Lo que la norma no dice</h2>
+<p>Hubo que decidir varias cosas. Son decisiones del proyecto, no una aclaración
+oficial:</p>
+<ul>
+<li>Se redondea al entero antes de clasificar, y las mitades suben (10,5 → 11).</li>
+<li>Una media necesita el 75 % de las horas: 6 de 8 para el ozono y 18 de 24 para
+las partículas.</li>
+<li>Los valores negativos o erróneos se descartan hora a hora, antes de hacer la
+media.</li>
+</ul>
+<h2 id="lo-que-no-hace">Lo que no hace</h2>
+<ul>
+<li><strong>No rellena huecos con datos modelizados.</strong> El índice oficial usa el modelo
+europeo CAMS cuando falta una hora, así que el resultado puede no coincidir
+con el del mapa.</li>
+<li>No descarga datos: los pones tú.</li>
+<li>No da consejos de salud.</li>
+</ul>
+<h2 id="dos-avisos">Dos avisos</h2>
+<p>La norma puede cambiar. En 2025 el Ministerio abrió una
+<a href="https://www.miteco.gob.es/content/dam/miteco/es/calidad-y-evaluacion-ambiental/sgalsi/atm%C3%B3sfera-y-calidad-del-aire/participaci%C3%B3n-p%C3%BAblica-/calidad-del-aire/250919_CPP%20orden%20ministerial%20ICA.pdf">consulta pública</a>
+para adaptar el índice al nuevo índice europeo, con otras bandas y con valores
+de una hora. No he encontrado que el cambio se haya aprobado. Este programa
+calcula el índice de 2020.</p>
+<p>Y puede que no sea lo único que hay. A principios de diciembre no encontré
+ninguna implementación abierta de esta metodología. Hoy sé de
+<a href="https://github.com/nekosphera/calidad-aire">al menos un proyecto</a> que aplica
+las mismas bandas y medias sobre datos de Andalucía. Lo que ofrece el nuestro
+es una función que puedes reutilizar, con las decisiones por escrito y
+<a href="https://github.com/undonescience/undone-science/blob/main/problems/spain-ica-reference-implementation/tests/cases.json">casos de prueba públicos</a>.</p>
+<h2 id="intenta-tumbarlo">Intenta tumbarlo</h2>
+<p>Pruébalo con los datos de tu estación. Si algún resultado no te cuadra,
+<a href="https://github.com/undonescience/undone-science/issues/new">abre una incidencia</a>
+con los datos de entrada, lo que sale y lo que esperabas. Se necesita una cuenta
+gratuita de GitHub.</p>
+<p>Además, hasta el <strong>23 de diciembre</strong> está abierto el plazo de impugnación
+formal. Solo admite cuatro motivos (por ejemplo, que la solución engañe al
+verificador o que no se pueda reproducir) y tiene
+<a href="https://github.com/undonescience/undone-science/blob/main/GOVERNANCE.md#challenges">sus reglas</a>.
+Un fallo de cálculo corriente va mejor como incidencia normal.</p>
+</div></article></main><footer class="site-footer"><div class="wrap"><ul class="links"><li><a href="https://github.com/undonescience/undone-science">GitHub</a></li><li><a href="https://github.com/undonescience/undone-science/blob/main/CODE_OF_CONDUCT.md">Código de conducta</a></li><li><a href="https://github.com/undonescience/undone-science/security/advisories/new">Informar de una vulnerabilidad</a></li><li><a href="mailto:undonescience@proton.me">Contacto</a></li></ul><p>Proyecto mantenido por Adrián Fernández.</p><p>Código: Apache-2.0. Textos y documentación: CC BY 4.0. Esta web no usa cookies ni carga nada de terceros.</p><p>Inspirado en Left to Solve, que hace esto con las matemáticas. Sin relación con ese proyecto.</p></div></footer></body></html>

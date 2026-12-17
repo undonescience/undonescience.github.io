@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Spain&#39;s air quality index in open code: try to break it · Undone Science</title><meta name="description" content="A small, tested program that computes the Spanish index from hourly data. What it does, what it does not do and how to report a mistake."><meta name="color-scheme" content="light dark"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:title" content="Spain's air quality index in open code: try to break it · Undone Science"><meta property="og:description" content="A small, tested program that computes the Spanish index from hourly data. What it does, what it does not do and how to report a mistake."><meta property="og:type" content="website"><meta property="og:image" content="https://undonescience.github.io/og-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Science that society needs and nobody has time to do"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="canonical" href="https://undonescience.github.io/articles/air-quality-index/"><meta property="og:url" content="https://undonescience.github.io/articles/air-quality-index/"><link rel="alternate" hreflang="en" href="https://undonescience.github.io/articles/air-quality-index/"><link rel="alternate" hreflang="es" href="https://undonescience.github.io/es/articles/air-quality-index/"><link rel="alternate" hreflang="x-default" href="https://undonescience.github.io/articles/air-quality-index/"><link rel="stylesheet" href="/_astro/Base.TtJLGTkE.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap bar"><a class="brand" href="/" aria-label="Undone Science, home"><picture><source srcset="/logo-line-dark.webp" media="(prefers-color-scheme: dark)"><img src="/logo-line.webp" alt="Undone Science" width="247" height="40"></picture></a><nav aria-label="Main"><ul><li><a href="/problems/">Problems</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/join/">Take part</a></li><li><a href="/articles/" aria-current="page">Articles</a></li><li class="repo"><a href="https://github.com/undonescience/undone-science">GitHub</a></li><li><a class="lang" href="/es/articles/air-quality-index/" hreflang="es" lang="es">Español</a></li></ul></nav></div></header><main id="main" tabindex="-1"><article class="wrap page prose-page"><p><a href="/articles/">← All articles</a></p><h1>Spain&#39;s air quality index in open code: try to break it</h1><p class="meta"><time datetime="2026-12-17">December 17, 2026</time></p><div class="prose"><p>Spain’s Ministry for the Ecological Transition publishes a map with the national
+Air Quality Index (ICA). To compute it yourself, for other dates or for your own
+sensor, you have to program it from the
+<a href="https://www.boe.es/buscar/act.php?id=BOE-A-2019-4494">2019 regulation</a> and its
+<a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2020-10426">2020 annex</a> (both in
+Spanish).</p>
+<p>I turned this into a problem on Undone Science, a small, new project that I
+maintain. The solution is also mine, written with an AI agent (Claude Code). It
+passes the problem’s 128 test cases, which were fixed before the problem was
+admitted. That does not prove it is right, so I am asking you to check it.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>It takes the hourly measurements of one station and returns the category of each
+pollutant (NO2, SO2, O3, PM10 and PM2.5) and the station’s index, which is the
+worst of them.</p>
+<p>It is a single Python 3.12 file with no dependencies, under the Apache-2.0
+licence.
+<a href="https://raw.githubusercontent.com/undonescience/undone-science/main/solutions/spain-ica-reference-implementation/undonescience-20261201/ica.py">Download <code>ica.py</code></a>
+and run this in the same folder:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> ica </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> compute</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">hours </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [{</span><span style="color:#9ECBFF">"NO2"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">35</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"O3"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">60</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"PM2.5"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">12</span><span style="color:#E1E4E8">}] </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 24</span></span>
+<span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(compute(hours))</span></span></code></pre>
+<p>The index is “Razonablemente buena” (reasonably good), because of ozone and
+particles. SO2 and PM10 are empty because there is no data. Category names are
+the official Spanish ones.</p>
+<h2 id="what-the-regulation-does-not-say">What the regulation does not say</h2>
+<p>Some choices had to be made. They belong to the project and are not an official
+clarification:</p>
+<ul>
+<li>Values are rounded to the nearest integer before classifying, halves up
+(10.5 → 11).</li>
+<li>A mean needs 75% of its hours: 6 of 8 for ozone and 18 of 24 for particles.</li>
+<li>Negative or erroneous values are dropped hour by hour, before averaging.</li>
+</ul>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul>
+<li><strong>It does not fill gaps with modelled data.</strong> The official index uses the
+European CAMS model when an hour is missing, so the result may differ from the
+map.</li>
+<li>It does not download data: you supply it.</li>
+<li>It gives no health advice.</li>
+</ul>
+<h2 id="two-warnings">Two warnings</h2>
+<p>The regulation may change. In 2025 the Ministry opened a
+<a href="https://www.miteco.gob.es/content/dam/miteco/es/calidad-y-evaluacion-ambiental/sgalsi/atm%C3%B3sfera-y-calidad-del-aire/participaci%C3%B3n-p%C3%BAblica-/calidad-del-aire/250919_CPP%20orden%20ministerial%20ICA.pdf">public consultation</a>
+on aligning the index with the new European one, which has other bands and uses
+one-hour values. I have found no approval of that change. This program computes
+the 2020 index.</p>
+<p>And it may not be the only one. In early December I found no open implementation
+of this method. Today I know of
+<a href="https://github.com/nekosphera/calidad-aire">at least one project</a> that applies
+the same bands and means to data from Andalusia. What this one offers is a
+function you can reuse, with the choices written down and
+<a href="https://github.com/undonescience/undone-science/blob/main/problems/spain-ica-reference-implementation/tests/cases.json">public test cases</a>.</p>
+<h2 id="try-to-break-it">Try to break it</h2>
+<p>Run it on the data from your station. If a result looks wrong,
+<a href="https://github.com/undonescience/undone-science/issues/new">open an issue</a>
+with the input, what you got and what you expected. You need a free GitHub
+account.</p>
+<p>Separately, the formal challenge window is open until <strong>23 December</strong>. It only
+accepts four grounds (for example, that the solution cheats the verifier or
+cannot be reproduced) and has
+<a href="https://github.com/undonescience/undone-science/blob/main/GOVERNANCE.md#challenges">its own rules</a>.
+An ordinary calculation mistake is better reported as a normal issue.</p>
+</div></article></main><footer class="site-footer"><div class="wrap"><ul class="links"><li><a href="https://github.com/undonescience/undone-science">GitHub</a></li><li><a href="https://github.com/undonescience/undone-science/blob/main/CODE_OF_CONDUCT.md">Code of conduct</a></li><li><a href="https://github.com/undonescience/undone-science/security/advisories/new">Report a vulnerability</a></li><li><a href="mailto:undonescience@proton.me">Contact</a></li></ul><p>Maintained by Adrián Fernández.</p><p>Code: Apache-2.0. Text and documentation: CC BY 4.0. This site sets no cookies and loads nothing from third parties.</p><p>Inspired by Left to Solve, which does this for mathematics. Not affiliated with it.</p></div></footer></body></html>
