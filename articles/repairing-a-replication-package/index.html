@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The script ran, but the estimates came out as NA: repairing a replication package · Undone Science</title><meta name="description" content="A 2019 analysis, run again in R 4.4.2. One renamed coefficient turned results into NA without any error. Please review the fix."><meta name="color-scheme" content="light dark"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:title" content="The script ran, but the estimates came out as NA: repairing a replication package · Undone Science"><meta property="og:description" content="A 2019 analysis, run again in R 4.4.2. One renamed coefficient turned results into NA without any error. Please review the fix."><meta property="og:type" content="website"><meta property="og:image" content="https://undonescience.github.io/og-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Science that society needs and nobody has time to do"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="canonical" href="https://undonescience.github.io/articles/repairing-a-replication-package/"><meta property="og:url" content="https://undonescience.github.io/articles/repairing-a-replication-package/"><link rel="alternate" hreflang="en" href="https://undonescience.github.io/articles/repairing-a-replication-package/"><link rel="alternate" hreflang="es" href="https://undonescience.github.io/es/articles/repairing-a-replication-package/"><link rel="alternate" hreflang="x-default" href="https://undonescience.github.io/articles/repairing-a-replication-package/"><link rel="stylesheet" href="/_astro/Base.TtJLGTkE.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap bar"><a class="brand" href="/" aria-label="Undone Science, home"><picture><source srcset="/logo-line-dark.webp" media="(prefers-color-scheme: dark)"><img src="/logo-line.webp" alt="Undone Science" width="247" height="40"></picture></a><nav aria-label="Main"><ul><li><a href="/problems/">Problems</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/join/">Take part</a></li><li><a href="/articles/" aria-current="page">Articles</a></li><li class="repo"><a href="https://github.com/undonescience/undone-science">GitHub</a></li><li><a class="lang" href="/es/articles/repairing-a-replication-package/" hreflang="es" lang="es">Español</a></li></ul></nav></div></header><main id="main" tabindex="-1"><article class="wrap page prose-page"><p><a href="/articles/">← All articles</a></p><h1>The script ran, but the estimates came out as NA: repairing a replication package</h1><p class="meta"><time datetime="2026-12-17">December 17, 2026</time></p><div class="prose"><p>Many journals ask authors to deposit their data and code so that others can
+check the results. Code ages, though. In 2022,
+<a href="https://doi.org/10.1038/s41597-022-01143-6">Trisovic and colleagues</a> re-ran
+the R files of more than 2,000 replication packages on Harvard Dataverse, and
+74% of the files failed.</p>
+<p>One of them belongs to Ingrid Mauerer’s 2019 article in <em>Political Analysis</em>,
+“The Neglected Role and Variability of Party Intercepts in the Spatial Valence
+Approach” (<a href="https://doi.org/10.7910/DVN/PIV1KX">data and code</a>, CC0). I turned
+getting it to run again into a problem on Undone Science, a small, new project
+that I maintain. The solution is also mine, written with an AI agent (Claude
+Code).</p>
+<h2 id="what-broke">What broke</h2>
+<p>The 2022 run stopped at <code>could not find function 'mlogit'</code>, and the script
+also points to a placeholder folder, <code>setwd("...")</code>. Both are easy to see and
+easy to fix.</p>
+<p>The third problem is not. Since version 1.1, the <code>mlogit</code> package names the
+intercepts <code>(Intercept):SPD</code> instead of <code>SPD:(intercept)</code>. The script still
+asks for the old name:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="r"><code><span class="line"><span style="color:#B392F0">coef</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">InterceptC</span><span style="color:#E1E4E8">)[</span><span style="color:#9ECBFF">"SPD:(intercept)"</span><span style="color:#E1E4E8">]   </span><span style="color:#6A737D"># now returns NA</span></span></code></pre>
+<p>R raises no error. The script finishes and writes its table, with <code>NA</code> where
+the intercepts and standard errors should be.</p>
+<h2 id="the-fix">The fix</h2>
+<p>The repaired script wraps <code>mlogit()</code> so that the fitted models carry the old
+names again. The model, the data and the estimation are untouched. It also
+comments out <code>setwd</code> and a plotting library.</p>
+<p>With that, in R 4.4.2 and <code>mlogit</code> 1.1-1, it regenerates the deposited
+<code>Table1.txt</code>: the largest relative difference is about 2 × 10⁻¹⁴, which is
+rounding noise. The verifier also removes the last five respondents and runs it
+again, to check that the numbers are computed from the data and not copied.</p>
+<h2 id="what-this-does-not-show">What this does not show</h2>
+<ul>
+<li>It compares with the table file the author deposited, not with the printed
+article.</li>
+<li>It does not reproduce Figure 1: the script stops after Table 1.</li>
+<li>It says nothing about whether the model or its interpretation is right. It
+shows that the deposited code and data still give the deposited numbers.</li>
+</ul>
+<h2 id="please-review-it">Please review it</h2>
+<p>Read the
+<a href="https://github.com/undonescience/undone-science/blob/main/solutions/reproduce-mauerer-2019-party-intercepts/undonescience-20261201/CHANGES.md">changes</a>
+and the
+<a href="https://github.com/undonescience/undone-science/blob/main/solutions/reproduce-mauerer-2019-party-intercepts/undonescience-20261201/run.R">repaired script</a>.
+If you think a change goes further than it should, or something is wrong,
+<a href="https://github.com/undonescience/undone-science/issues/new">open an issue</a>.
+You need a free GitHub account.</p>
+<p>Separately, the formal challenge window is open until <strong>23 December</strong>. It only
+accepts four grounds (for example, that the solution cheats the verifier or
+cannot be reproduced) and has
+<a href="https://github.com/undonescience/undone-science/blob/main/GOVERNANCE.md#challenges">its own rules</a>.</p>
+</div></article></main><footer class="site-footer"><div class="wrap"><ul class="links"><li><a href="https://github.com/undonescience/undone-science">GitHub</a></li><li><a href="https://github.com/undonescience/undone-science/blob/main/CODE_OF_CONDUCT.md">Code of conduct</a></li><li><a href="https://github.com/undonescience/undone-science/security/advisories/new">Report a vulnerability</a></li><li><a href="mailto:undonescience@proton.me">Contact</a></li></ul><p>Maintained by Adrián Fernández.</p><p>Code: Apache-2.0. Text and documentation: CC BY 4.0. This site sets no cookies and loads nothing from third parties.</p><p>Inspired by Left to Solve, which does this for mathematics. Not affiliated with it.</p></div></footer></body></html>
